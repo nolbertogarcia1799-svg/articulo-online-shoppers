@@ -1,8 +1,9 @@
 cff-version: 1.2.0
 message: "Si utiliza el código o los análisis, cite esta versión del proyecto y el dataset UCI por separado."
-title: "Análisis exploratorio y modelado predictivo de la intención de compra en plataformas de comercio electrónico mediante técnicas de ciencia de datos"
+title: "Predicción de la intención de compra en comercio electrónico mediante aprendizaje automático explicable: análisis del conjunto Online Shoppers"
 type: software
+version: 1.0.0
 authors:
-  - family-names: "García Valdez"
+  - family-names: "Garcia Valdez"
     given-names: "Nolberto"
 repository-code: "https://github.com/nolbertogarcia1799-svg/articulo-online-shoppers"
