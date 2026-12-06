@@ -1,0 +1,12 @@
+# Dependencias del cuaderno de la Unidad II; fijar versiones exactas después de verificación de entorno.
+pandas
+numpy
+scikit-learn
+xgboost
+lightgbm
+torch
+matplotlib
+# Dependencias previstas de interpretabilidad (Unidad III):
+# shap
+# lime
+# streamlit
