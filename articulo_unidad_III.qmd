@@ -53,7 +53,11 @@ Para interpretar LightGBM se entrenó el modelo con las 9 247 sesiones y se calc
 
 ## 3.1. Desempeño predictivo y errores
 
-**Tabla 1. Discriminación de los modelos en validación cruzada y prueba reservada**
+En la Tabla 1 se presenta la comparación del desempeño predictivo de los cinco modelos en validación cruzada y en la muestra de prueba. LightGBM alcanzó el mayor AUC promedio en validación cruzada (0,779 ± 0,004), seguido por XGBoost (0,778 ± 0,004) y Random Forest (0,774 ± 0,008). La diferencia respecto de XGBoost fue inferior a la dispersión entre particiones, de modo que no se estableció superioridad estadística. El AUC final fue 0,787 (IC 95 %: 0,768–0,805) y la AP fue 0,375 (IC 95 %: 0,342–0,416), superior a la prevalencia de referencia de 0,155. LightGBM conservó la configuración previamente elegida y la interpretabilidad disponible para árboles; los resultados respaldaron su elección sin excluir otros ensambles competitivos. La regresión Elastic Net presentó el menor AUC en prueba (0,745), mientras que la red neuronal alcanzó 0,754.
+
+**Tabla 1**
+
+*Discriminación de los modelos en validación cruzada y prueba reservada*
 
 | Modelo | AUC-ROC CV | AP CV | AUC-ROC prueba [IC 95 %] | AP prueba [IC 95 %] |
 | --- | --- | --- | --- | --- |
@@ -65,11 +69,11 @@ Para interpretar LightGBM se entrenó el modelo con las 9 247 sesiones y se calc
 
 Nota. CV: cinco particiones de validación cruzada; DE: desviación estándar. AP: precisión promedio; IC: intervalo bootstrap percentil. Todos los modelos evaluados sobre la misma prueba.
 
-LightGBM alcanzó el mayor AUC promedio en validación cruzada (0,779 ± 0,004), seguido por XGBoost (0,778 ± 0,004) y Random Forest (0,774 ± 0,008). La diferencia respecto de XGBoost fue inferior a la dispersión entre particiones, de modo que no se estableció superioridad estadística. El AUC final fue 0,787 (IC 95 %: 0,768–0,805) y la AP fue 0,375 (IC 95 %: 0,342–0,416), superior a la prevalencia de referencia de 0,155. LightGBM conservó la configuración previamente elegida y la interpretabilidad disponible para árboles; los resultados respaldaron su elección sin excluir otros ensambles competitivos.
+En la Figura 1 se muestra la evolución de la pérdida durante el entrenamiento y la validación de las redes neuronales. La red regularizada obtuvo un AUC de prueba de 0,754. En la red de mayor tamaño sin regularización, la menor pérdida de validación ocurrió en la época 14 (0,379), mientras la pérdida al final de las 40 épocas fue 0,501 y la pérdida de entrenamiento 0,217. La evolución de las curvas mostró una brecha entre entrenamiento y validación. La configuración seleccionada por validación interna fue 32-16, con AUC interno de 0,750 y mejor época 83. La divergencia observada en la red sin regularización indica sobreajuste, mientras que la configuración regularizada permitió controlar este comportamiento mediante la parada temprana.
 
-La red regularizada obtuvo un AUC de prueba de 0,754. En la red de mayor tamaño sin regularización, la menor pérdida de validación ocurrió en la época 14 (0,379), mientras la pérdida al final de las 40 épocas fue 0,501 y la pérdida de entrenamiento 0,217. La evolución de las curvas mostró una brecha entre entrenamiento y validación. La configuración seleccionada por validación interna fue 32-16, con AUC interno de 0,750 y mejor época 83.
+**Figura 1**
 
-**Figura 1. Evolución de la pérdida en las redes sin regularización y seleccionada**
+*Evolución de la pérdida en las redes sin regularización y seleccionada*
 
 ![](results_u3/neural_loss.png)
 
@@ -79,7 +83,11 @@ Con 0,50, LightGBM identificó 49 compras y omitió 428 (sensibilidad 10,3 %); p
 
 ## 3.2. Interpretabilidad global y local
 
-**Tabla 2. Tres predictores de mayor contribución SHAP y concordancia con antecedentes**
+En la Tabla 2 se presentan los tres predictores con mayor contribución SHAP y su concordancia con la literatura. En la prueba, la tasa de salida obtuvo el mayor peso SHAP medio absoluto (0,762), seguida por el mes (0,362) y el tiempo de navegación por productos (0,326). En el cuartil superior de la tasa de salida, la contribución media fue −1,404, frente a 0,788 en el inferior. Para la duración en productos, las contribuciones respectivas fueron 0,354 y −0,443. En el mes, noviembre presentó una contribución media positiva (0,608) y febrero negativa (−0,813); diciembre obtuvo −0,269. Las distribuciones mostraron heterogeneidad entre sesiones. La evidencia respalda una asociación predictiva, no causal, y la estacionalidad requiere confirmación externa.
+
+**Tabla 2**
+
+*Tres predictores de mayor contribución SHAP y concordancia con antecedentes*
 
 | Variable | Dirección de la contribución | Media SHAP absoluta | Concordancia con literatura |
 | --- | --- | --- | --- |
@@ -89,17 +97,21 @@ Con 0,50, LightGBM identificó 49 compras y omitió 428 (sensibilidad 10,3 %); p
 
 Nota. Media de contribuciones absolutas agrupadas por variable original, en log-odds. El mes es nominal: no existe un valor alto ordinal. La concordancia se discute en el apartado 4.
 
-**Figura 2. La tasa de salida presentó la mayor variabilidad de contribuciones SHAP**
+En la Figura 2 se muestra la distribución de las contribuciones SHAP individuales de los predictores en las sesiones de prueba. La tasa de salida exhibió la mayor dispersión, con valores elevados asociados principalmente a contribuciones negativas; en contraste, una mayor duración de navegación por productos tendió a favorecer la predicción de compra. La variabilidad de las contribuciones evidencia que un mismo predictor puede tener efectos diferentes según las características de cada sesión. Estos valores explican el comportamiento del modelo y no representan efectos causales.
+
+**Figura 2**
+
+*La tasa de salida presentó la mayor variabilidad de contribuciones SHAP*
 
 ![](results_u3/shap_summary.png)
 
 Nota. Cada punto representa una sesión de prueba. Los colores muestran el percentil de valores numéricos; los predictores nominales se representan en gris. Contribuciones positivas orientan hacia compra.
 
-En la prueba, la tasa de salida obtuvo el mayor peso SHAP medio absoluto (0,762), seguida por el mes (0,362) y el tiempo de navegación por productos (0,326). En el cuartil superior de la tasa de salida, la contribución media fue −1,404, frente a 0,788 en el inferior. Para la duración en productos, las contribuciones respectivas fueron 0,354 y −0,443. En el mes, noviembre presentó una contribución media positiva (0,608) y febrero negativa (−0,813); diciembre obtuvo −0,269. Las distribuciones mostraron heterogeneidad entre sesiones.
+En la Figura 3 se muestra la explicación SHAP individual de la sesión 8317, que terminó en compra, pero que el modelo clasificó incorrectamente como no compra al estimar una probabilidad de 8,87 %, inferior al umbral de 9 %. La cascada mostró que diciembre (−0,478) y la tasa de rebote (−0,158) redujeron el puntaje, mientras que la tasa de salida observada (+0,455) y la interacción administrativa (+0,211) lo elevaron. LIME coincidió en el signo de estas contribuciones y de la duración en productos, pero presentó un R² ponderado de 0,103. Al reducir la tasa de salida de 0,02031 a 0,01647, manteniendo las demás características, la probabilidad simulada pasó a 10,30 % y cambió la clasificación.
 
-La sesión 8317 terminó en compra, pero recibió una probabilidad estimada de 8,87 %, menor que el umbral de 9 %. La cascada mostró que diciembre (−0,478) y la tasa de rebote (−0,158) redujeron el puntaje, mientras que la tasa de salida observada (+0,455) y la interacción administrativa (+0,211) lo elevaron. LIME coincidió en el signo de estas contribuciones y de la duración en productos, pero presentó un R² ponderado de 0,103. Al reducir la tasa de salida de 0,02031 a 0,01647, manteniendo las demás características, la probabilidad simulada pasó a 10,30 % y cambió la clasificación.
+**Figura 3**
 
-**Figura 3. La contribución negativa de diciembre compensó señales favorables de navegación en el caso 8317**
+*La contribución negativa de diciembre compensó señales favorables de navegación en el caso 8317*
 
 ![](results_u3/shap_case.png)
 
@@ -135,7 +147,11 @@ Uso de IA y transparencia. Se empleó ChatGPT como herramienta de apoyo para org
 
 El caso 8317 fue una compra real que el modelo clasificó como no compra (8,87 %, umbral 9 %). La tasa de salida observada y las visitas a páginas administrativas elevaron su puntaje, mientras diciembre y la tasa de rebote lo redujeron. LIME coincidió en la dirección de esos atributos y de la duración en productos, pero su ajuste local fue bajo (R² = 0,103); no constituyó una corroboración exacta. Al sustituir únicamente ExitRates de 0,02031 por 0,01647 (valor de entrenamiento), la probabilidad pasó a 10,30 % y superó el umbral. El cambio fue hipotético y no implicó que reducir la tasa de salida causara una compra. Las Figuras 2 y 3 documentan la explicación global y local. La comparación se efectuó a escala de log-odds para SHAP y probabilidad para LIME, por lo que los pesos no son directamente comparables.
 
-**Tabla A1. Explicación LIME de la sesión 8317**
+En la Tabla A1 se presenta la explicación local mediante LIME para la sesión 8317. La tasa de salida aportó el mayor peso positivo (0,052), seguida por la duración de navegación por productos (0,033); en sentido contrario, el tipo de visitante recurrente (−0,044) y el mes de diciembre (−0,032) redujeron la predicción del sustituto local. El bajo ajuste ponderado (R² = 0,103) evidencia que la explicación aproxima de manera limitada al modelo original, por lo que sus coeficientes deben interpretarse con cautela.
+
+**Tabla A1**
+
+*Explicación LIME de la sesión 8317*
 
 | Condición local | Peso en probabilidad |
 | --- | --- |
@@ -152,7 +168,11 @@ El caso 8317 fue una compra real que el modelo clasificó como no compra (8,87 %
 
 Nota. Coeficientes del sustituto lineal local; no son valores SHAP. Predicción del sustituto: 0,171; del modelo: 0,089. R² ponderado: 0,103.
 
-**Tabla A2. Ficha del modelo (model card)**
+En la Tabla A2 se presenta la ficha técnica del modelo LightGBM, que sintetiza su uso previsto, fuente de datos, configuración, desempeño, interpretabilidad y limitaciones. Con un AUC de 0,787 y sensibilidad de 93,3 % al umbral de 0,09, el modelo mostró capacidad para identificar compras, aunque su especificidad de 44,7 % refleja una proporción importante de falsas alarmas. Las diferencias entre tipos de visitante y la ausencia de información demográfica limitan la evaluación de equidad; por ello, su aplicación debe restringirse al ámbito académico hasta contar con validación externa.
+
+**Tabla A2**
+
+*Ficha del modelo (model card)*
 
 | Elemento | Descripción |
 | --- | --- |
