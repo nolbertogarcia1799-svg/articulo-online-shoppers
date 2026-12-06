@@ -1,0 +1,177 @@
+---
+title: "Predicción de la intención de compra en comercio electrónico mediante aprendizaje automático explicable: análisis del conjunto Online Shoppers"
+author: "Nolberto Garcia Valdez"
+lang: es
+format:
+  html:
+    toc: true
+    embed-resources: true
+  docx: default
+---
+
+## Resumen
+
+La baja conversión de visitas en compras dificulta identificar oportunidades comerciales a partir de los registros de navegación. Se analizó la capacidad predictiva de 12 330 sesiones del conjunto público Online Shoppers Purchasing Intention, de las cuales 1 908 (15,47 %) culminaron en compra. Se compararon modelos de regresión logística regularizada, Random Forest, XGBoost, LightGBM y redes neuronales mediante validación estratificada y una prueba reservada del 25 %. LightGBM obtuvo un AUC-ROC de 0,787 (IC 95 %: [0,768; 0,805]) y una precisión promedio de 0,375. Con un umbral de 0,09, escogido mediante validación cruzada, detectó 445 de 477 compras (93,3 %), aunque produjo 1 442 falsas alarmas. SHAP identificó la tasa de salida, el mes y la duración de navegación por productos como las variables más relevantes; LIME y un escenario contrafactual complementaron la explicación individual. Se concluyó que los patrones de navegación aportaron capacidad discriminativa moderada, sin acreditar efectos causales ni utilidad operativa fuera del conjunto analizado.
+
+Palabras clave: comercio electrónico; intención de compra; aprendizaje automático; LightGBM; SHAP; LIME.
+
+## 1. Introducción
+
+El comercio electrónico genera grandes volúmenes de registros sobre la actividad de los visitantes, pero una visita no necesariamente termina en una compra. La distinción entre sesiones que culminan en transacciones y aquellas que no lo hacen resulta relevante para el análisis de la experiencia digital, la gestión de recursos comerciales y el conocimiento del comportamiento de los consumidores. En el conjunto Online Shoppers Purchasing Intention, únicamente 1 908 de 12 330 sesiones finalizaron en compra (Sakar & Kastro, 2018), lo que ilustra el desafío de identificar un resultado poco frecuente. La precisión global, por sí sola, puede ocultar errores en esa clase minoritaria.
+
+El aprendizaje automático permite representar relaciones no lineales y combinaciones de señales que pueden resultar difíciles de captar mediante una única regla. Sakar et al. (2019) desarrollaron clasificadores a partir de registros agregados de navegación, incluyendo redes neuronales, para estimar la intención de compra y el abandono. Sobre la misma base pública, Satu e Islam (2023) comprobaron que el desempeño variaba según las técnicas de transformación, selección de características y clasificación. En otro contexto, Bastos y Bernardes (2024) encontraron que la actividad del visitante, especialmente las páginas vistas por día, era relevante para explicar la conversión a partir de modelos de árboles. Estos antecedentes respaldan el análisis de comportamiento observado, pero no demuestran que un modelo con alta discriminación sea necesariamente útil para contactar compradores ni que la importancia de un atributo establezca causalidad.
+
+La investigación abordó esta brecha mediante una comparación de algoritmos que conservó la distribución original de clases, excluyó un predictor de disponibilidad temporal incierta y complementó la evaluación predictiva con explicaciones globales, locales y contrafactuales. El objetivo fue evaluar en qué medida los patrones de navegación permitían predecir la finalización de compras en sesiones de comercio electrónico e identificar las variables que más contribuyeron a las predicciones del clasificador seleccionado. La intención de compra se operacionalizó mediante la conversión observada, no mediante una escala psicológica de intención declarada.
+
+## 2. Metodología
+
+## 2.1. Datos, respuesta y preparación
+
+Se efectuó un estudio cuantitativo, observacional, predictivo y de análisis secundario. Se empleó el conjunto Online Shoppers Purchasing Intention publicado en 2018 por UCI Machine Learning Repository, constituido por sesiones de un periodo de un año; la documentación señala que cada sesión perteneció a un usuario distinto (Sakar & Kastro, 2018). Satu e Islam (2023) describieron la procedencia de comercios electrónicos turcos de diversos rubros. No se dispuso de fechas completas ni de una identificación verificable de cada comercio en el archivo, por lo que no se atribuyó representatividad a un país o al mercado peruano.
+
+El archivo original comprendió 12 330 sesiones y 18 columnas, correspondientes a 17 predictores y la respuesta binaria Revenue. La clase positiva reunió 1 908 sesiones (15,47 %) y la negativa 10 422 (84,53 %). La auditoría confirmó ausencia de valores faltantes y 125 filas idénticas; estas se conservaron porque no había identificadores de sesión para establecer que fueran errores. Se documentaron siete características derivadas en la Unidad I, sin usarlas en la comparación principal de esta unidad. Se excluyó PageValues por el riesgo de disponer de información relacionada con la conversión o posterior al momento de decisión. Se utilizaron 16 predictores originales restantes, incluidos siete categóricos; los códigos de navegador, región, sistema operativo y tráfico se trataron como categorías, no como cantidades.
+
+Se incorporó la imputación por mediana y estandarización de las variables numéricas y la codificación one-hot de las categorías en una tubería ajustada exclusivamente con los datos de entrenamiento de cada partición. No hubo imputaciones efectivas al no existir valores vacíos. La distribución de clases se mantuvo sin sobremuestreo ni submuestreo. El dataset se distribuye con licencia CC BY 4.0, que permite reutilizarlo con atribución; el archivo no contiene identificadores personales directos. No se obtuvo información sobre autorizaciones individuales ni se contó con documentación de aprobación de un comité de ética; no se afirmó un dictamen de exención.
+
+## 2.2. Modelos, validación y métricas
+
+Se reservó una muestra estratificada de 3 083 sesiones (477 compras) para prueba y se utilizaron 9 247 sesiones (1 431 compras) para entrenamiento y validación. Se compararon Elastic Net (regresión logística con mezcla L1/L2 de 0,5 y C=1), Random Forest (120 árboles, mínimo dos casos por hoja), XGBoost (140 árboles, profundidad 3, tasa 0,06) y LightGBM (150 árboles, 15 hojas, tasa 0,05 y mínimo 25 casos por hoja). La regresión ofreció una referencia lineal regularizada; los ensambles de árboles modelaron interacciones y no linealidades. Se aplicó validación cruzada estratificada de cinco particiones en entrenamiento, conservando la prueba para la estimación final. La selección previa de LightGBM de la Unidad II se mantuvo para el análisis explicativo, contrastándose su rendimiento con el de los demás algoritmos.
+
+En PyTorch se evaluó una red de diagnóstico sin regularización de 128 y 64 neuronas y cuatro configuraciones regularizadas (8, 16, 32–16 y 64–32 neuronas), con activación ReLU, salida logística, pérdida BCE y optimizador Adam. Se aplicó dropout de 0,15 a 0,40, penalización L2 de 0,0001 y parada temprana de diez épocas sin mejora del AUC interno. En cada fold se reservó el 20 % de su entrenamiento para seleccionar la arquitectura más pequeña dentro de 0,005 del máximo AUC de validación. La configuración final tuvo 32 y 16 neuronas, dropout 0,30 y tasa de aprendizaje 0,0010; se seleccionó en una validación interna del 20 % de las 9 247 sesiones, con mejor época 83. La prueba no se utilizó para seleccionar hiperparámetros.
+
+El AUC-ROC cuantificó la capacidad de ordenar sesiones positivas por encima de negativas, independientemente del punto de corte. La precisión promedio (AP, resumen de la curva precisión–recobrado), la sensibilidad, especificidad, falsos negativos y falsos positivos permitieron evaluar el efecto del desbalance. Se reportó media y desviación estándar entre folds, así como intervalos percentiles del 95 % en prueba mediante 1 000 remuestreos bootstrap estratificados de las predicciones fijas. Los intervalos no incorporaron la variación derivada de reentrenar el modelo ni constituyeron pruebas de diferencias entre algoritmos.
+
+## 2.3. Interpretabilidad del modelo y selección del umbral
+
+Para interpretar LightGBM se entrenó el modelo con las 9 247 sesiones y se calcularon contribuciones TreeSHAP sobre las 3 083 sesiones reservadas, en escala log-odds (Lundberg et al., 2020). La importancia global se estimó como la media del valor absoluto de las contribuciones agrupadas por predictor original, sumando primero los valores de las categorías codificadas. La dirección se describió mediante los cuartiles inferior y superior para variables numéricas y promedios por categoría para el mes. El umbral de 0,09 se eligió maximizando F2 sobre las predicciones fuera de fold del entrenamiento, explorando cortes de 0,01 a 0,99 sin consultar la prueba. Se seleccionó el falso negativo más cercano al umbral para ilustrar la explicación local. Se aplicó LIME con 5 000 perturbaciones, diez términos y distribución estimada solo en entrenamiento (Ribeiro et al., 2016). Se buscó un contrafactual sustituyendo hasta tres métricas de navegación por cuantiles observados de sesiones con compra del entrenamiento, minimizando primero la cantidad de cambios y luego la distancia normalizada por rango intercuartílico, con restricciones de coherencia entre tasas (Mothilal et al., 2020). Se utilizó Python 3.12.16, pandas 2.2.3, NumPy 2.3.5, scikit-learn 1.8.0, LightGBM 4.6.0, XGBoost CPU 3.1.2, SHAP 0.50.0, LIME 0.2.0.1, PyTorch 2.15.0+cpu y semilla 2026.
+
+## 3. Resultados
+
+## 3.1. Desempeño predictivo y errores
+
+**Tabla 1. Discriminación de los modelos en validación cruzada y prueba reservada**
+
+| Modelo | AUC-ROC CV | AP CV | AUC-ROC prueba [IC 95 %] | AP prueba [IC 95 %] |
+| --- | --- | --- | --- | --- |
+| Elastic Net | 0,750 ± 0,008 | 0,334 ± 0,019 | 0,745 [0,723; 0,767] | 0,319 [0,290; 0,356] |
+| Random Forest | 0,774 ± 0,008 | 0,378 ± 0,013 | 0,778 [0,759; 0,797] | 0,362 [0,330; 0,401] |
+| XGBoost | 0,778 ± 0,004 | 0,377 ± 0,015 | 0,784 [0,764; 0,803] | 0,355 [0,326; 0,392] |
+| LightGBM | 0,779 ± 0,004 | 0,385 ± 0,007 | 0,787 [0,768; 0,805] | 0,375 [0,342; 0,416] |
+| Red neuronal | 0,758 ± 0,007 | 0,362 ± 0,010 | 0,754 [0,732; 0,775] | 0,329 [0,301; 0,365] |
+
+Nota. CV: cinco particiones de validación cruzada; DE: desviación estándar. AP: precisión promedio; IC: intervalo bootstrap percentil. Todos los modelos evaluados sobre la misma prueba.
+
+LightGBM alcanzó el mayor AUC promedio en validación cruzada (0,779 ± 0,004), seguido por XGBoost (0,778 ± 0,004) y Random Forest (0,774 ± 0,008). La diferencia respecto de XGBoost fue inferior a la dispersión entre particiones, de modo que no se estableció superioridad estadística. El AUC final fue 0,787 (IC 95 %: 0,768–0,805) y la AP fue 0,375 (IC 95 %: 0,342–0,416), superior a la prevalencia de referencia de 0,155. LightGBM conservó la configuración previamente elegida y la interpretabilidad disponible para árboles; los resultados respaldaron su elección sin excluir otros ensambles competitivos.
+
+La red regularizada obtuvo un AUC de prueba de 0,754. En la red de mayor tamaño sin regularización, la menor pérdida de validación ocurrió en la época 14 (0,379), mientras la pérdida al final de las 40 épocas fue 0,501 y la pérdida de entrenamiento 0,217. La evolución de las curvas mostró una brecha entre entrenamiento y validación. La configuración seleccionada por validación interna fue 32-16, con AUC interno de 0,750 y mejor época 83.
+
+**Figura 1. Evolución de la pérdida en las redes sin regularización y seleccionada**
+
+![](results_u3/neural_loss.png)
+
+Nota. La pérdida BCE se estimó por época sobre entrenamiento y validación interna. La red regularizada restauró el estado correspondiente al mejor AUC de validación.
+
+Con 0,50, LightGBM identificó 49 compras y omitió 428 (sensibilidad 10,3 %); produjo 53 falsas alarmas. Al aplicar el umbral validado de 0,09 identificó 445 compras y omitió 32; la sensibilidad se elevó a 93,3 % (IC 95 %: 91,0–95,4 %), aunque la especificidad descendió a 44,7 % y los falsos positivos aumentaron a 1 442. La precisión positiva disminuyó de 48,0 % a 23,6 %. El mejor F2 fuera de fold fue 0,579; el F2 en prueba fue 0,586. La comparación mostró que el punto de corte modificó los errores sin cambiar la discriminación global.
+
+## 3.2. Interpretabilidad global y local
+
+**Tabla 2. Tres predictores de mayor contribución SHAP y concordancia con antecedentes**
+
+| Variable | Dirección de la contribución | Media SHAP absoluta | Concordancia con literatura |
+| --- | --- | --- | --- |
+| ExitRates | Valores altos: hacia no compra | 0,762 | Consistencia conceptual con abandono; no equivalencia directa (Sakar et al., 2019). |
+| Month | Noviembre: compra; febrero/diciembre: no compra | 0,362 | Sin confirmación específica de noviembre en las fuentes revisadas; posible estacionalidad. |
+| ProductRelated_Duration | Valores altos: hacia compra | 0,326 | Concordancia parcial con actividad digital (Bastos & Bernardes, 2024). |
+
+Nota. Media de contribuciones absolutas agrupadas por variable original, en log-odds. El mes es nominal: no existe un valor alto ordinal. La concordancia se discute en el apartado 4.
+
+**Figura 2. La tasa de salida presentó la mayor variabilidad de contribuciones SHAP**
+
+![](results_u3/shap_summary.png)
+
+Nota. Cada punto representa una sesión de prueba. Los colores muestran el percentil de valores numéricos; los predictores nominales se representan en gris. Contribuciones positivas orientan hacia compra.
+
+En la prueba, la tasa de salida obtuvo el mayor peso SHAP medio absoluto (0,762), seguida por el mes (0,362) y el tiempo de navegación por productos (0,326). En el cuartil superior de la tasa de salida, la contribución media fue −1,404, frente a 0,788 en el inferior. Para la duración en productos, las contribuciones respectivas fueron 0,354 y −0,443. En el mes, noviembre presentó una contribución media positiva (0,608) y febrero negativa (−0,813); diciembre obtuvo −0,269. Las distribuciones mostraron heterogeneidad entre sesiones.
+
+La sesión 8317 terminó en compra, pero recibió una probabilidad estimada de 8,87 %, menor que el umbral de 9 %. La cascada mostró que diciembre (−0,478) y la tasa de rebote (−0,158) redujeron el puntaje, mientras que la tasa de salida observada (+0,455) y la interacción administrativa (+0,211) lo elevaron. LIME coincidió en el signo de estas contribuciones y de la duración en productos, pero presentó un R² ponderado de 0,103. Al reducir la tasa de salida de 0,02031 a 0,01647, manteniendo las demás características, la probabilidad simulada pasó a 10,30 % y cambió la clasificación.
+
+**Figura 3. La contribución negativa de diciembre compensó señales favorables de navegación en el caso 8317**
+
+![](results_u3/shap_case.png)
+
+Nota. ID de fila en Python (base cero). Cascada en escala log-odds; valor base −2,319 y predicción −2,330, equivalente a una probabilidad de 8,87 %.
+
+## 4. Discusión
+
+Los resultados respondieron al objetivo de investigación al mostrar que la navegación aportó información para discriminar sesiones que terminaban en compra, con un AUC de 0,787 en la prueba y 0,779 en validación cruzada. Sin embargo, las diferencias pequeñas entre LightGBM, XGBoost y Random Forest no permitieron identificar una superioridad concluyente. La regresión Elastic Net fue una referencia más sencilla, pero obtuvo un rendimiento menor. Se mantuvo LightGBM porque ofreció estabilidad entre folds, una precisión promedio favorable y una explicación de árboles disponible; ello evitó seleccionar un nuevo modelo a partir de la prueba. La ventaja predictiva fue moderada y no equivalió a detectar compradores con suficiente precisión.
+
+Los hallazgos fueron compatibles con Sakar et al. (2019), quienes demostraron la utilidad de las características de navegación agregadas para estimar compra y abandono. Satu e Islam (2023), al estudiar el mismo conjunto, obtuvieron resultados elevados con transformaciones y subconjuntos de características, incluidos ensambles de árboles. Sus cifras no fueron directamente comparables, porque emplearon diez particiones y tratamientos de balance y selección distintos. En el presente estudio se preservó la prevalencia original y se excluyó PageValues, lo que limitó el uso de señales cercanas al desenlace. Bastos y Bernardes (2024), con datos de otro comercio, identificaron la actividad de navegación como un predictor relevante de conversión; en particular, observaron una relación positiva con el promedio de páginas vistas por día. La contribución de la duración de navegación por productos fue coherente de manera conceptual con ese resultado, aunque ambas métricas no fueron equivalentes. No se encontró evidencia específica en esas fuentes para atribuir el efecto observado de noviembre a promociones; esta interpretación quedó como hipótesis.
+
+El caso individual permitió apreciar por qué una compra real no fue detectada al umbral elegido. SHAP mostró que varias contribuciones favorables quedaron compensadas por señales negativas, mientras que LIME coincidió en cinco direcciones relevantes, aunque su bajo R² local aconsejó no utilizarlo como corroboración fuerte. El escenario contrafactual modificó la predicción al variar una tasa de salida dentro de valores observados en entrenamiento. Este resultado describió una frontera del clasificador, no un mecanismo de intervención. La intención previa del visitante, la disponibilidad del producto o una campaña comercial podrían explicar simultáneamente la duración de la navegación y la conversión. En consecuencia, ni las contribuciones SHAP ni el contrafactual establecieron que cambiar esas características provocaría una compra.
+
+El umbral de 0,09 permitió recuperar 445 de las 477 compras, pero a costa de 1 442 alertas incorrectas. Esto mostró que el rendimiento dependió tanto de la discriminación como del costo de los errores. La elección mediante F2 priorizó la sensibilidad por una decisión metodológica, no por una estimación de costos comerciales. El conjunto correspondió a sesiones históricas de comercios específicos; su principal limitación fue la falta de validación externa y temporal. Además, el grupo Other reunió solamente 19 sesiones en prueba, por lo que sus tasas no fueron estables; la especificidad fue menor para visitantes nuevos (19,3 %) que recurrentes (48,0 %). La ausencia de atributos demográficos impidió evaluar equidad entre grupos protegidos. Una evaluación futura debería incorporar nuevos periodos y comercios, medir calibración, verificar la disponibilidad temporal de cada predictor y definir el costo de los errores antes de una aplicación real.
+
+## 5. Conclusiones
+
+Los patrones de navegación permitieron clasificar la finalización de compras con capacidad discriminativa moderada. LightGBM fue una alternativa apropiada para el análisis académico y su interpretación destacó la tasa de salida, la duración de navegación por productos y el mes de la sesión. El umbral de clasificación seleccionado en validación mejoró notablemente la detección de compras, aunque con un incremento considerable de falsas alarmas. La utilidad de estos resultados se limitó al análisis retrospectivo y no justificó decisiones automáticas sobre consumidores. Se recomendó una validación temporal y externa, junto con una evaluación de costos, calibración y equidad antes de un uso comercial.
+
+Para lectores no especialistas. Se estudió si los registros de una visita a una tienda virtual permiten anticipar qué visitas terminan en compra. De cada 100 visitas, alrededor de 15 culminaron en una transacción. El tiempo dedicado a productos y la tasa de salida fueron señales útiles; el modelo identificó aproximadamente 93 de cada 100 compras reales con el umbral elegido, pero también emitió muchas alertas incorrectas. Estos resultados ayudan a comprender la navegación, no garantizan compras ni deben utilizarse para decidir automáticamente a quién contactar.
+
+## 6. Declaraciones finales
+
+Disponibilidad de datos y código. Los datos originales y su licencia se encuentran en https://doi.org/10.24432/C5F88Q. El repositorio independiente del estudio es https://github.com/nolbertogarcia1799-svg/articulo-online-shoppers. La versión reproducible incluye el código, las dependencias, la semilla y las salidas del análisis. El DOI específico de Zenodo y el enlace público de Streamlit permanecerán pendientes hasta que se complete y verifique la vinculación de la cuenta y el despliegue; el DOI de UCI no constituye el DOI del proyecto.
+
+Uso de IA y transparencia. Se empleó ChatGPT como herramienta de apoyo para organizar la redacción, revisar el código y contrastar referencias. Las cifras reportadas se obtuvieron mediante ejecución de los scripts sobre los datos originales, y se contrastaron las afirmaciones bibliográficas con las publicaciones consultadas. La revisión y aprobación definitiva del manuscrito corresponden al autor. No se declararon autorizaciones éticas, conflictos de interés ni financiación que no hayan sido confirmados.
+
+## 7. Anexo de interpretabilidad
+
+El caso 8317 fue una compra real que el modelo clasificó como no compra (8,87 %, umbral 9 %). La tasa de salida observada y las visitas a páginas administrativas elevaron su puntaje, mientras diciembre y la tasa de rebote lo redujeron. LIME coincidió en la dirección de esos atributos y de la duración en productos, pero su ajuste local fue bajo (R² = 0,103); no constituyó una corroboración exacta. Al sustituir únicamente ExitRates de 0,02031 por 0,01647 (valor de entrenamiento), la probabilidad pasó a 10,30 % y superó el umbral. El cambio fue hipotético y no implicó que reducir la tasa de salida causara una compra. Las Figuras 2 y 3 documentan la explicación global y local. La comparación se efectuó a escala de log-odds para SHAP y probabilidad para LIME, por lo que los pesos no son directamente comparables.
+
+**Tabla A1. Explicación LIME de la sesión 8317**
+
+| Condición local | Peso en probabilidad |
+| --- | --- |
+| 0.01 < ExitRates ≤ 0.03 | 0,052 |
+| VisitorType=Returning_Visitor | -0,044 |
+| 586.33 < ProductRelated_Duration ≤ 1430.76 | 0,033 |
+| Month=Dec | -0,032 |
+| SpecialDay ≤ 0.00 | 0,027 |
+| 0.00 < BounceRates ≤ 0.02 | -0,021 |
+| 0.00 < Administrative ≤ 1.00 | 0,018 |
+| OperatingSystems=2 | 0,014 |
+| Informational_Duration ≤ 0.00 | -0,010 |
+| TrafficType=2 | 0,007 |
+
+Nota. Coeficientes del sustituto lineal local; no son valores SHAP. Predicción del sustituto: 0,171; del modelo: 0,089. R² ponderado: 0,103.
+
+**Tabla A2. Ficha del modelo (model card)**
+
+| Elemento | Descripción |
+| --- | --- |
+| Uso previsto | Investigación académica, exploración de patrones de conversión; no decisiones automatizadas. |
+| Fuente y población | UCI Online Shoppers, 12 330 sesiones, periodo de un año, licencia CC BY 4.0. |
+| Algoritmo | LightGBM, 150 árboles, 15 hojas, tasa 0,05, semilla 2026. |
+| Desempeño | AUC 0,787 [0,768; 0,805]; AP 0,375 [0,342; 0,416]; sensibilidad 93,3 % al umbral 0,09; especificidad 44,7 %. |
+| Interpretabilidad | ExitRates, Month y ProductRelated_Duration; SHAP, LIME y escenario contrafactual. |
+| Equidad | Visitantes recurrentes: n=2 655, sensibilidad 92,4 %, especificidad 48,0 %; nuevos: n=409, sensibilidad 96,1 %, especificidad 19,3 %; otros: n=19, cinco compras, estimación inestable. No se midieron grupos demográficos. |
+| Límites y cuándo no usar | Sin validación externa, temporal o prospectiva; no se verificó disponibilidad de todas las métricas en tiempo real; no usar en decisiones de impacto ni como explicación causal. |
+
+Nota. Se adaptaron los criterios de transparencia y evaluación de TRIPOD+AI (Collins et al., 2024) a un contexto no clínico; la ficha no certifica idoneidad para producción.
+
+## Referencias
+
+Bastos, J. A., & Bernardes, M. I. (2024). Understanding online purchases with explainable machine learning. *Information, 15*(10), 587. https://doi.org/10.3390/info15100587
+
+Collins, G. S., Moons, K. G. M., Dhiman, P., Riley, R. D., Beam, A. L., Van Calster, B., Ghassemi, M., Liu, X., Reitsma, J. B., van Smeden, M., Boulesteix, A.-L., Camaradou, J. C., Celi, L. A., Denaxas, S., Denniston, A. K., Glocker, B., Golub, R. M., Harvey, H., Heinze, G., … Logullo, P. (2024). TRIPOD+AI statement: Updated guidance for reporting clinical prediction models that use regression or machine learning methods. *BMJ, 385*, e078378. https://doi.org/10.1136/bmj-2023-078378
+
+Lundberg, S. M., Erion, G., Chen, H., DeGrave, A., Prutkin, J. M., Nair, B., Katz, R., Himmelfarb, J., Bansal, N., & Lee, S.-I. (2020). From local explanations to global understanding with explainable AI for trees. *Nature Machine Intelligence, 2*(1), 56–67. https://doi.org/10.1038/s42256-019-0138-9
+
+Mothilal, R. K., Sharma, A., & Tan, C. (2020). Explaining machine learning classifiers through diverse counterfactual examples. In *Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency* (pp. 607–617). ACM. https://doi.org/10.1145/3351095.3372850
+
+Ribeiro, M. T., Singh, S., & Guestrin, C. (2016). “Why should I trust you?” Explaining the predictions of any classifier. In *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining* (pp. 1135–1144). ACM. https://doi.org/10.1145/2939672.2939778
+
+Sakar, C., & Kastro, Y. (2018). *Online Shoppers Purchasing Intention Dataset* [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5F88Q
+
+Sakar, C. O., Polat, S. O., Katircioglu, M., & Kastro, Y. (2019). Real-time prediction of online shoppers’ purchasing intention using multilayer perceptron and LSTM recurrent neural networks. *Neural Computing and Applications, 31*, 6893–6908. https://doi.org/10.1007/s00521-018-3523-0
+
+Satu, M. S., & Islam, S. F. (2023). Modeling online customer purchase intention behavior applying different feature engineering and classification techniques. *Discover Artificial Intelligence, 3*, Article 36. https://doi.org/10.1007/s44163-023-00086-0

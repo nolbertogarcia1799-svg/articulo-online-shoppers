@@ -1,12 +1,12 @@
-# Dependencias del cuaderno de la Unidad II; fijar versiones exactas después de verificación de entorno.
-pandas
-numpy
-scikit-learn
-xgboost
-lightgbm
-torch
-matplotlib
-# Dependencias previstas de interpretabilidad (Unidad III):
-# shap
-# lime
-# streamlit
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==2.3.5
+pandas==2.2.3
+scikit-learn==1.8.0
+lightgbm==4.6.0
+xgboost-cpu==3.1.2
+torch==2.15.0+cpu
+matplotlib==3.10.8
+shap==0.50.0
+lime==0.2.0.1
+streamlit==1.68.0
+openpyxl==3.1.5

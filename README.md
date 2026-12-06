@@ -38,8 +38,8 @@ El cuaderno `notebooks/S56_red_con_mis_datos.ipynb` se puede abrir en Google Col
 ## Estado de publicación
 
 - **Unidad I:** CSV original y curado, diccionario, script y Quarto disponibles.
-- **Unidad II:** cuaderno fuente de redes neuronales disponible; ejecución independiente de Colab aún por comprobar.
-- **Unidad III:** SHAP, LIME formal, contrafactual, tablero público y DOI de Zenodo **no están todavía verificados en este repositorio**.
+- **Unidad II:** modelos clásicos y red neuronal reestimados en Python 3.12.16; resultados verificados en `results_u3/`.
+- **Unidad III:** TreeSHAP, LIME formal, contrafactual, validación cruzada y tablero probado localmente. Pendientes el DOI propio de Zenodo y la URL pública de Streamlit.
 - **Zenodo:** pendiente de activar la integración y emitir un DOI propio. No debe utilizarse el DOI de UCI como DOI del presente proyecto.
 
 **Precaución:** `PageValues` se excluyó del modelo principal de la Unidad II por el riesgo de disponer de información próxima al desenlace. Los resultados corresponden a un dataset observacional y no prueban causalidad.
@@ -51,3 +51,21 @@ Online Shoppers Purchasing Intention Dataset, UCI Machine Learning Repository. <
 ## Licencias y atribución
 
 El acceso público a los datos no altera las condiciones de atribución de la fuente. La licencia para el código propio puede especificarse antes de emitir una versión citable en Zenodo.
+
+## Unidad III — reproducción
+
+Autor del manuscrito: Nolberto Garcia Valdez. Semilla: 2026. Python 3.12.16.
+
+```bash
+python -m pip install -r requirements.txt
+python analysis_u3.py
+python neural.py
+quarto render articulo_unidad_III.qmd --to html
+streamlit run dashboard/app.py
+```
+
+El cuaderno `notebooks/Taller_Avance_Unidad_III_con_mis_datos.ipynb` ejecuta los scripts anteriores. Las salidas verificadas de la ejecución por scripts están en `results_u3/`; no se declara una ejecución interactiva del wrapper ni un render de Quarto que no se haya realizado. LightGBM: AUC 0,7868, AP 0,3753; umbral elegido por F2 fuera de fold: 0,09; sensibilidad 0,9329, 32 falsos negativos y 1442 falsos positivos. Red regularizada 32–16: AUC 0,7545. El tablero pasó pruebas locales automatizadas con umbrales 0,09 y 0,50.
+
+Datos originales: Sakar, C., & Kastro, Y. (2018). Online Shoppers Purchasing Intention Dataset [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5F88Q. Licencia CC BY 4.0: https://creativecommons.org/licenses/by/4.0/.
+
+La publicación en Zenodo requiere activar GitHub antes de crear la versión v1.0.0. El tablero requiere despliegue en Streamlit Community Cloud; no se inventa enlace ni DOI.
