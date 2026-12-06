@@ -39,8 +39,8 @@ El cuaderno `notebooks/S56_red_con_mis_datos.ipynb` se puede abrir en Google Col
 
 - **Unidad I:** CSV original y curado, diccionario, script y Quarto disponibles.
 - **Unidad II:** modelos clásicos y red neuronal reestimados en Python 3.12.16; resultados verificados en `results_u3/`.
-- **Unidad III:** TreeSHAP, LIME formal, contrafactual, validación cruzada y tablero probado localmente. Pendientes el DOI propio de Zenodo y la URL pública de Streamlit.
-- **Zenodo:** pendiente de activar la integración y emitir un DOI propio. No debe utilizarse el DOI de UCI como DOI del presente proyecto.
+- **Unidad III:** TreeSHAP, LIME formal, contrafactual, validación cruzada y tablero probado localmente. Pendiente la URL pública de Streamlit.
+- **Zenodo:** integración activa; DOI del proyecto: [10.5281/zenodo.24884666](https://doi.org/10.5281/zenodo.24884666).
 
 **Precaución:** `PageValues` se excluyó del modelo principal de la Unidad II por el riesgo de disponer de información próxima al desenlace. Los resultados corresponden a un dataset observacional y no prueban causalidad.
 
@@ -68,4 +68,4 @@ El cuaderno `notebooks/Taller_Avance_Unidad_III_con_mis_datos.ipynb` ejecuta los
 
 Datos originales: Sakar, C., & Kastro, Y. (2018). Online Shoppers Purchasing Intention Dataset [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5F88Q. Licencia CC BY 4.0: https://creativecommons.org/licenses/by/4.0/.
 
-La publicación en Zenodo requiere activar GitHub antes de crear la versión v1.0.0. El tablero requiere despliegue en Streamlit Community Cloud; no se inventa enlace ni DOI.
+La [versión v1.0.0](https://github.com/nolbertogarcia1799-svg/articulo-online-shoppers/releases/tag/v1.0.0) fue publicada tras activar la integración con Zenodo. DOI del proyecto: https://doi.org/10.5281/zenodo.24884666. El tablero requiere despliegue en Streamlit Community Cloud.
