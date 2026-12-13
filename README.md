@@ -55,7 +55,9 @@ Online Shoppers Purchasing Intention Dataset, UCI Machine Learning Repository. <
 
 ## Licencias y atribución
 
-El acceso público a los datos no altera las condiciones de atribución de la fuente. La licencia para el código propio puede especificarse antes de emitir una versión citable en Zenodo.
+- **Código original del proyecto:** [MIT](LICENSE). La licencia permite reutilizar el código, con conservación del aviso de derechos y de la licencia.
+- **Datos originales de UCI:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); deben conservarse la atribución y las condiciones de la fuente.
+- **Manuscrito científico y material de terceros:** la licencia MIT no se extiende al artículo ni a obras ajenas; conservan sus respectivos derechos.
 
 ## Unidad III — reproducción
 
