@@ -6,6 +6,11 @@
 
 Este repositorio independiente reúne la preparación, la exploración y la comparación predictiva desarrolladas durante las Unidades I y II. La Unidad III (interpretabilidad, artículo y tablero) se incorpora solo conforme cada archivo y ejecución se verifique. No debe confundirse el análisis exploratorio con una validación de despliegue en producción.
 
+## Artículo científico final
+
+- [ARTICULO FINAL.docx](ARTICULO%20FINAL.docx): manuscrito final revisado de los autores, incluida la ficha de equidad, las consideraciones éticas y la declaración de IA.
+- La versión archivada v1.0.0 conserva su DOI; la nueva versión de publicación está pendiente de emitir.
+
 ## Organización
 
 | Ruta | Contenido |
