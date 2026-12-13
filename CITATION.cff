@@ -2,7 +2,8 @@ cff-version: 1.2.0
 message: "Si utiliza el código o los análisis, cite esta versión del proyecto y el dataset UCI por separado."
 title: "Predicción de la intención de compra en comercio electrónico mediante aprendizaje automático explicable: análisis del conjunto Online Shoppers"
 type: software
-version: 1.0.0
+version: 2.0.0
+doi: 10.5281/zenodo.25139674
 authors:
   - family-names: "Garcia Valdez"
     given-names: "Nolberto"
